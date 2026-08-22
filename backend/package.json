@@ -1,0 +1,15 @@
+{
+  "name": "voltix-internship-backend",
+  "version": "1.0.0",
+  "description": "Backend foundation for the VOLTIX Internship platform: relational DB, authentication, authorization, and API foundation.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node test/smoke.js && node test/submissions.test.js && node test/admin.test.js && node test/auth-security.test.js && node test/tasks.test.js"
+  }
+}

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOLTIX Admin — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin-dashboard.css">
+  <link rel="stylesheet" href="notifications.css">
+  <link rel="stylesheet" href="certificate.css">
+<link rel="icon" type="image/png" href="assets/logo.png">
+</head>
+<body>
+
+<div class="noise-overlay" aria-hidden="true"></div>
+
+<!-- ===================== SIDEBAR ===================== -->
+<aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
+  <div class="admin-sidebar__brand">
+    <img src="assets/logo.png" alt="VOLTIX logo" class="admin-sidebar__logo">
+    <div>
+      <h2>VOLTIX</h2>
+      <span>Admin</span>
+    </div>
+  </div>
+
+  <nav class="admin-sidebar__nav" aria-label="Admin sections">
+    <button class="admin-nav-item is-active" data-page="overview" type="button">
+      <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+      <span>Overview</span>
+    </button>
+    <button class="admin-nav-item" data-page="applications" type="button">
+      <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
+      <span>Applications</span>
+    </button>
+    <button class="admin-nav-item" data-page="interns" type="button">
+      <i class="fa-solid fa-users" aria-hidden="true"></i>
+      <span>Interns</span>
+    </button>
+    <button class="admin-nav-item" data-page="tasks" type="button">
+      <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+      <span>Tasks</span>
+    </button>
+    <button class="admin-nav-item" data-page="submissions" type="button">
+      <i class="fa-solid fa-inbox" aria-hidden="true"></i>
+      <span>Submissions</span>
+    </button>
+    <button class="admin-nav-item" data-page="certificates" type="button">
+      <i class="fa-solid fa-certificate" aria-hidden="true"></i>
+      <span>Certificates</span>
+    </button>
+  </nav>
+
+  <div class="admin-sidebar__foot">
+    <button class="admin-nav-item" id="logoutBtn" type="button">
+      <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+      <span>Logout</span>
+    </button>
+  </div>
+</aside>
+
+<!-- ===================== MAIN ===================== -->
+<main class="admin-main" id="adminMain">
+
+  <!-- Header -->
+  <header class="admin-header">
+    <button class="admin-header__burger" id="sidebarBurger" aria-label="Toggle sidebar" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <h1 class="admin-header__title" id="pageTitle">Overview</h1>
+    <div class="admin-header__user">
+      <span id="adminName">Admin</span>
+      <span class="status status--completed"><span class="status__dot" aria-hidden="true"></span>Online</span>
+    </div>
+  </header>
+
+  <!-- ===================== OVERVIEW PAGE ===================== -->
+  <section class="admin-page is-active" id="page-overview">
+    <div class="container">
+      <div class="section__head">
+        <p class="eyebrow"><span class="eyebrow__dot"></span> Dashboard</p>
+        <h2 class="section__title">Program <span class="text-gradient">Overview</span></h2>
+      </div>
+
+      <div class="admin-stats-grid" id="overviewStats">
+        <div class="admin-stat-card" data-state="loading">
+          <span class="admin-stat-card__label">Total Applications</span>
+          <strong class="admin-stat-card__value">--</strong>
+        </div>
+        <div class="admin-stat-card" data-state="loading">
+          <span class="admin-stat-card__label">Pending Applications</span>
+          <strong class="admin-stat-card__value">--</strong>
+        </div>
+        <div class="admin-stat-card" data-state="loading">
+          <span class="admin-stat-card__label">Accepted Interns</span>
+          <strong class="admin-stat-card__value">--</strong>
+        </div>
+        <div class="admin-stat-card" data-state="loading">
+          <span class="admin-stat-card__label">Active Interns</span>
+          <strong class="admin-stat-card__value">--</strong>
+        </div>
+        <div class="admin-stat-card" data-state="loading">
+          <span class="admin-stat-card__label">Completed Interns</span>
+          <strong class="admin-stat-card__value">--</strong>
+        </div>
+        <div class="admin-stat-card" data-state="loading">
+          <span class="admin-stat-card__label">Total Tasks</span>
+          <strong class="admin-stat-card__value">--</strong>
+        </div>
+        <div class="admin-stat-card" data-state="loading">
+          <span class="admin-stat-card__label">Pending Submissions</span>
+          <strong class="admin-stat-card__value">--</strong>
+        </div>
+        <div class="admin-stat-card" data-state="loading">
+          <span class="admin-stat-card__label">Certificate Eligible</span>
+          <strong class="admin-stat-card__value">--</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== APPLICATIONS PAGE ===================== -->
+  <section class="admin-page" id="page-applications">
+    <div class="container">
+      <div class="section__head">
+        <p class="eyebrow"><span class="eyebrow__dot"></span> Management</p>
+        <h2 class="section__title">Applications</h2>
+      </div>
+
+      <div class="admin-toolbar">
+        <div class="admin-filters">
+          <select class="admin-select" id="appTrackFilter" aria-label="Filter by track">
+            <option value="">All Tracks</option>
+          </select>
+          <select class="admin-select" id="appStatusFilter" aria-label="Filter by status">
+            <option value="">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="accepted">Accepted</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="admin-search">
+          <input type="search" id="appSearch" class="admin-search__input" placeholder="Search by name or email..." aria-label="Search applications">
+        </div>
+      </div>
+
+      <div class="admin-table-wrap" id="applicationsTableWrap">
+        <div class="admin-loading" data-state="loading">Loading applications...</div>
+        <div class="admin-empty" data-state="empty" hidden>No applications yet.</div>
+        <div class="admin-error" data-state="error" hidden></div>
+        <table class="admin-table" id="applicationsTable" hidden>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>University</th>
+              <th>Track</th>
+              <th>Age</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="applicationsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== APPLICATION DETAIL MODAL ===================== -->
+  <div class="modal-overlay" id="applicationModal" aria-hidden="true">
+    <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="appModalTitle">
+      <div class="modal__head">
+        <h3 id="appModalTitle">Application Details</h3>
+        <button class="modal__close-btn" id="appModalClose" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal__body" id="applicationModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ===================== INTERNS PAGE ===================== -->
+  <section class="admin-page" id="page-interns">
+    <div class="container">
+      <div class="section__head">
+        <p class="eyebrow"><span class="eyebrow__dot"></span> Management</p>
+        <h2 class="section__title">Interns</h2>
+      </div>
+
+      <div class="admin-toolbar">
+        <div class="admin-filters">
+          <select class="admin-select" id="internTrackFilter" aria-label="Filter by track">
+            <option value="">All Tracks</option>
+          </select>
+          <select class="admin-select" id="internStatusFilter" aria-label="Filter by status">
+            <option value="">All Statuses</option>
+            <option value="eligible">Certificate Eligible</option>
+            <option value="in_progress">In Progress</option>
+          </select>
+        </div>
+        <div class="admin-search">
+          <input type="search" id="internSearch" class="admin-search__input" placeholder="Search by name or email..." aria-label="Search interns">
+        </div>
+      </div>
+
+      <div class="admin-table-wrap" id="internsTableWrap">
+        <div class="admin-loading" data-state="loading">Loading interns...</div>
+        <div class="admin-empty" data-state="empty" hidden>No interns found.</div>
+        <div class="admin-error" data-state="error" hidden></div>
+        <table class="admin-table" id="internsTable" hidden>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Track</th>
+              <th>Progress</th>
+              <th>Completed</th>
+              <th>Remaining</th>
+              <th>Certificate</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="internsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== INTERN DETAIL MODAL ===================== -->
+  <div class="modal-overlay" id="internModal" aria-hidden="true">
+    <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="internModalTitle">
+      <div class="modal__head">
+        <h3 id="internModalTitle">Intern Details</h3>
+        <button class="modal__close-btn" id="internModalClose" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal__body" id="internModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ===================== TASKS PAGE ===================== -->
+  <section class="admin-page" id="page-tasks">
+    <div class="container">
+      <div class="section__head">
+        <p class="eyebrow"><span class="eyebrow__dot"></span> Management</p>
+        <h2 class="section__title">Tasks</h2>
+      </div>
+
+      <div class="admin-toolbar">
+        <div class="admin-filters">
+          <select class="admin-select" id="taskTrackFilter" aria-label="Filter by track">
+            <option value="">All Tracks</option>
+          </select>
+          <select class="admin-select" id="taskWeekFilter" aria-label="Filter by week">
+            <option value="">All Weeks</option>
+          </select>
+          <select class="admin-select" id="taskStatusFilter" aria-label="Filter by status">
+            <option value="">All Statuses</option>
+            <option value="published">Published</option>
+            <option value="unpublished">Unpublished</option>
+          </select>
+        </div>
+        <div class="admin-search">
+          <input type="search" id="taskSearch" class="admin-search__input" placeholder="Search by title..." aria-label="Search tasks">
+        </div>
+        <button class="btn btn--primary btn--sm" id="createTaskBtn" type="button">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i> Create Task
+        </button>
+      </div>
+
+      <div class="admin-table-wrap" id="tasksTableWrap">
+        <div class="admin-loading" data-state="loading">Loading tasks...</div>
+        <div class="admin-empty" data-state="empty" hidden>No tasks found.</div>
+        <div class="admin-error" data-state="error" hidden></div>
+        <table class="admin-table" id="tasksTable" hidden>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Track</th>
+              <th>Week</th>
+              <th>Deadline</th>
+              <th>Status</th>
+              <th>Submissions</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tasksTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TASK MODALS ===================== -->
+  <div class="modal-overlay" id="taskModal" aria-hidden="true">
+    <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+      <div class="modal__head">
+        <h3 id="taskModalTitle">Create Task</h3>
+        <button class="modal__close-btn" id="taskModalClose" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal__body" id="taskModalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="taskDetailModal" aria-hidden="true">
+    <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="taskDetailTitle">
+      <div class="modal__head">
+        <h3 id="taskDetailTitle">Task Details</h3>
+        <button class="modal__close-btn" id="taskDetailModalClose" aria-label="Close modal">&times;</button>
+      </div>
+       <div class="modal__body" id="taskDetailModalBody"></div>
+     </div>
+   </div>
+
+   <!-- ===================== SUBMISSIONS PAGE ===================== -->
+  <section class="admin-page" id="page-submissions">
+    <div class="container">
+      <div class="section__head">
+        <p class="eyebrow"><span class="eyebrow__dot"></span> Management</p>
+        <h2 class="section__title">Submissions</h2>
+      </div>
+
+      <div class="admin-toolbar">
+        <div class="admin-filters">
+          <select class="admin-select" id="subTrackFilter" aria-label="Filter by track">
+            <option value="">All Tracks</option>
+          </select>
+          <select class="admin-select" id="subWeekFilter" aria-label="Filter by week">
+            <option value="">All Weeks</option>
+          </select>
+          <select class="admin-select" id="subTaskFilter" aria-label="Filter by task">
+            <option value="">All Tasks</option>
+          </select>
+          <select class="admin-select" id="subStatusFilter" aria-label="Filter by status">
+            <option value="">All Statuses</option>
+            <option value="pending_review">Pending Review</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="admin-search">
+          <input type="search" id="subSearch" class="admin-search__input" placeholder="Search by intern name..." aria-label="Search submissions">
+        </div>
+      </div>
+
+      <div class="admin-table-wrap" id="submissionsTableWrap">
+        <div class="admin-loading" data-state="loading">Loading submissions...</div>
+        <div class="admin-empty" data-state="empty" hidden>No submissions found.</div>
+        <div class="admin-error" data-state="error" hidden></div>
+        <table class="admin-table" id="submissionsTable" hidden>
+          <thead>
+            <tr>
+              <th>Intern</th>
+              <th>Track</th>
+              <th>Task</th>
+              <th>Week</th>
+              <th>Submitted</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="submissionsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SUBMISSION REVIEW MODAL ===================== -->
+  <div class="modal-overlay" id="submissionReviewModal" aria-hidden="true">
+    <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="subReviewTitle">
+      <div class="modal__head">
+        <h3 id="subReviewTitle">Review Submission</h3>
+        <button class="modal__close-btn" id="subReviewModalClose" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal__body" id="subReviewModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast notifications are rendered by the shared notifications.js system. -->
+
+  <!-- ===================== CERTIFICATES PAGE ===================== -->
+  <section class="admin-page" id="page-certificates">
+    <div class="container">
+      <div class="section__head">
+        <p class="eyebrow"><span class="eyebrow__dot"></span> Management</p>
+        <h2 class="section__title">Certificates</h2>
+      </div>
+
+      <div class="admin-toolbar">
+        <div class="admin-filters">
+          <select class="admin-select" id="certTrackFilter" aria-label="Filter by track">
+            <option value="">All Tracks</option>
+          </select>
+          <select class="admin-select" id="certStatusFilter" aria-label="Filter by status">
+            <option value="">All Statuses</option>
+            <option value="eligible">Eligible</option>
+            <option value="issued">Issued</option>
+          </select>
+        </div>
+        <div class="admin-search">
+          <input type="search" id="certSearch" class="admin-search__input" placeholder="Search by intern name..." aria-label="Search certificates">
+        </div>
+      </div>
+
+      <div class="admin-table-wrap" id="certificatesTableWrap">
+        <div class="admin-loading" data-state="loading">Loading certificates...</div>
+        <div class="admin-empty" data-state="empty" hidden>No certificates found.</div>
+        <div class="admin-error" data-state="error" hidden></div>
+        <table class="admin-table" id="certificatesTable" hidden>
+          <thead>
+            <tr>
+              <th>Intern</th>
+              <th>Track</th>
+              <th>Completion</th>
+              <th>Eligibility</th>
+              <th>Certificate ID</th>
+              <th>Issue Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="certificatesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CERTIFICATE DETAIL MODAL ===================== -->
+  <div class="modal-overlay" id="certificateModal" aria-hidden="true">
+    <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="certModalTitle">
+      <div class="modal__head">
+        <h3 id="certModalTitle">Certificate</h3>
+        <button class="modal__close-btn" id="certModalClose" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal__body" id="certificateModalBody"></div>
+    </div>
+  </div>
+
+</main>
+
+  <script src="notifications.js"></script>
+  <script src="admin-dashboard.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js">
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOLTIX Admin — Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin-dashboard.css">
+  <link rel="stylesheet" href="notifications.css">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+</head>
+<body class="admin-auth-page">
+
+<div class="noise-overlay" aria-hidden="true"></div>
+
+<div class="admin-auth">
+  <div class="admin-auth__card">
+    <div class="admin-auth__brand">
+      <img src="assets/logo.png" alt="VOLTIX logo" class="admin-auth__logo">
+      <div>
+        <h1>VOLTIX</h1>
+        <span class="admin-auth__badge">Admin Dashboard</span>
+      </div>
+    </div>
+    <p class="admin-auth__sub">Sign in with your admin credentials to manage the internship program.</p>
+
+    <form class="admin-auth__form" id="adminLoginForm" novalidate autocomplete="off">
+      <div class="form__group">
+        <label for="email">Email <span class="required">*</span></label>
+        <input type="email" id="email" name="email" required maxlength="120" placeholder="admin@voltix-eg.com" aria-describedby="emailError">
+        <span class="form__error" id="emailError" aria-live="polite"></span>
+      </div>
+      <div class="form__group">
+        <label for="password">Password <span class="required">*</span></label>
+        <input type="password" id="password" name="password" required minlength="8" placeholder="••••••••" aria-describedby="passwordError">
+        <span class="form__error" id="passwordError" aria-live="polite"></span>
+      </div>
+      <button type="submit" class="btn btn--primary btn--lg btn--full ripple" id="loginBtn">
+        <span>Sign In</span>
+      </button>
+    </form>
+
+    <div class="admin-auth__footer">
+      <a href="index.html">&larr; Back to VOLTIX Internship</a>
+    </div>
+  </div>
+</div>
+
+  <script src="notifications.js"></script>
+  <script src="admin-dashboard.js"></script>
+</body>
+</html>

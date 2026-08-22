@@ -1,0 +1,387 @@
+/* ==========================================================================
+   VOLTIX CERTIFICATE — Stylesheet
+   ========================================================================== */
+
+/* ==========================================================================
+   Certificate Preview (modal)
+   ========================================================================== */
+.certificate-preview {
+  background: var(--bg-deep);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  border: 1px solid var(--border-glass);
+}
+
+.certificate-preview__inner {
+  background: var(--bg-surface);
+  border: 2px solid var(--border-glass-strong);
+  border-radius: var(--radius-md);
+  padding: 48px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.certificate-preview__inner::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--border-glass);
+  border-radius: calc(var(--radius-md) - 4px);
+  pointer-events: none;
+}
+
+.certificate-preview__header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.certificate-preview__logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+}
+
+.certificate-preview__brand h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.certificate-preview__brand span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.certificate-preview__divider {
+  height: 2px;
+  background: var(--gradient-brand);
+  margin: 0 auto 32px;
+  max-width: 400px;
+  border-radius: 999px;
+}
+
+.certificate-preview__body {
+  margin-bottom: 40px;
+}
+
+.certificate-preview__intro {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.certificate-preview__name {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 700;
+  background: var(--gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 12px;
+}
+
+.certificate-preview__program {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--white);
+  margin-bottom: 8px;
+}
+
+.certificate-preview__track {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.certificate-preview__statement {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.certificate-preview__footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-glass);
+}
+
+.certificate-preview__id,
+.certificate-preview__date {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.certificate-preview__id span,
+.certificate-preview__date span {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.certificate-preview__id strong,
+.certificate-preview__date strong {
+  font-size: 0.88rem;
+  color: var(--white);
+  word-break: break-all;
+}
+
+.certificate-preview__qr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 120px;
+  background: var(--white);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+}
+
+.certificate-preview__qr canvas,
+.certificate-preview__qr img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.certificate-preview__signature {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.certificate-preview__sig-line {
+  width: 140px;
+  height: 1px;
+  background: var(--text-muted);
+}
+
+.certificate-preview__signature span {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+/* ==========================================================================
+   Public Verification Page
+   ========================================================================== */
+.verify-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.verify-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 48px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-glass);
+  backdrop-filter: blur(16px);
+  text-align: center;
+}
+
+.verify-card__logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  margin: 0 auto 20px;
+}
+
+.verify-card h1 {
+  font-size: 1.5rem;
+  margin-bottom: 8px;
+}
+
+.verify-card__sub {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  margin-bottom: 28px;
+}
+
+.verify-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.verify-form .form__group {
+  text-align: left;
+}
+
+.verify-form input {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-glass-strong);
+  background: var(--bg-surface-2);
+  color: var(--white);
+  font-size: 0.95rem;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+.verify-form input:focus {
+  outline: none;
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.12);
+}
+
+.verify-result {
+  margin-top: 24px;
+  padding: 24px;
+  border-radius: var(--radius-md);
+  background: var(--glass-fill);
+  border: 1px solid var(--border-glass);
+  text-align: left;
+}
+
+.verify-result--valid {
+  border-color: rgba(52, 211, 153, 0.3);
+}
+
+.verify-result--invalid {
+  border-color: rgba(248, 113, 113, 0.3);
+}
+
+.verify-result h3 {
+  font-size: 1.05rem;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.verify-result__field {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-glass);
+  font-size: 0.92rem;
+}
+
+.verify-result__field:last-child {
+  border-bottom: none;
+}
+
+.verify-result__label {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.verify-result__value {
+  color: var(--white);
+  font-weight: 500;
+  text-align: right;
+  word-break: break-all;
+  margin-left: 16px;
+}
+
+/* ==========================================================================
+   Certificate Print Styles
+   ========================================================================== */
+@media print {
+  .noise-overlay,
+  .navbar,
+  .footer,
+  .back-to-top,
+  .modal__actions,
+  .modal__close-btn,
+  .modal__head {
+    display: none !important;
+  }
+
+  .modal-overlay {
+    position: static !important;
+    background: none !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    display: block !important;
+  }
+
+  .modal {
+    max-width: none !important;
+    width: 100% !important;
+    max-height: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    overflow: visible !important;
+  }
+
+  .certificate-preview {
+    border: none !important;
+    padding: 0 !important;
+    background: none !important;
+  }
+
+  .certificate-preview__inner {
+    border: 3px solid #000 !important;
+    padding: 48px !important;
+    page-break-inside: avoid;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .certificate-preview__name {
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+  }
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+@media (max-width: 780px) {
+  .certificate-preview__inner {
+    padding: 28px 20px;
+  }
+
+  .certificate-preview__footer {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .certificate-preview__qr {
+    order: -1;
+    margin-bottom: 16px;
+  }
+
+  .verify-card {
+    padding: 32px 24px;
+  }
+}

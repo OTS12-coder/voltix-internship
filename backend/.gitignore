@@ -1,0 +1,20 @@
+# Dependencies (none required, but keep this for future tooling)
+node_modules/
+
+# Local environment secrets — never commit the real .env
+.env
+
+# SQLite database files (local dev data)
+data/*.db
+data/*.db-journal
+data/test-*.db
+
+# Logs / OS files
+*.log
+.DS_Store
+
+# Browser cookies / session artifacts
+cookies.txt
+
+# Development credential files
+login.json

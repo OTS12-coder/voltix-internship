@@ -1,0 +1,13 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Browser artifacts
+cookies.txt
+
+# Local config overrides (if any)
+.env
+.env.local

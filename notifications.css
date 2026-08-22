@@ -1,0 +1,283 @@
+/* ==========================================================================
+   VOLTIX INTERNSHIP — Unified Notification Styles (notifications.css)
+   --------------------------------------------------------------------------
+   Toast notifications + a centered confirmation modal. Uses the exact design
+   tokens defined in style.css (VOLTIX visual identity). Loaded on every page so
+   the application shares a single, consistent notification language.
+   ========================================================================== */
+
+/* ==========================================================================
+   Toast stack (top-right on desktop, centered/full-width on mobile)
+   ========================================================================== */
+.voltix-toast-container {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 6px;
+  width: 400px;
+  max-width: calc(100vw - 48px);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Individual toast
+   ========================================================================== */
+.voltix-toast {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-width: 260px;
+  max-width: 100%;
+  padding: 14px 18px 14px 46px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-glass-strong);
+  backdrop-filter: blur(16px);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateX(120%);
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+  pointer-events: auto;
+}
+
+.voltix-toast.is-showing {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Status icons / accent colors (match the VOLTIX status tokens) */
+.voltix-toast--success { border-color: rgba(52, 211, 153, 0.3); }
+.voltix-toast--success .voltix-toast__icon { color: #34D399; }
+.voltix-toast--error   { border-color: rgba(248, 113, 113, 0.3); }
+.voltix-toast--error   .voltix-toast__icon { color: #F87171; }
+.voltix-toast--warning { border-color: rgba(251, 191, 36, 0.3); }
+.voltix-toast--warning .voltix-toast__icon { color: #FBBF24; }
+.voltix-toast--info    { border-color: rgba(34, 211, 238, 0.3); }
+.voltix-toast--info    .voltix-toast__icon { color: var(--accent-cyan); }
+
+/* Glow accent per type */
+.voltix-toast--success { box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 24px rgba(52, 211, 153, 0.2); }
+.voltix-toast--error   { box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 24px rgba(248, 113, 113, 0.2); }
+.voltix-toast--warning { box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 24px rgba(251, 191, 36, 0.2); }
+.voltix-toast--info    { box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 24px rgba(34, 211, 238, 0.2); }
+
+.voltix-toast__icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--accent-cyan);
+}
+
+.voltix-toast__content {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.voltix-toast__close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.25s, border-color 0.25s, background 0.25s;
+}
+
+.voltix-toast__close:hover,
+.voltix-toast__close:focus-visible {
+  color: var(--white);
+  border-color: var(--border-glass-strong);
+  background: var(--glass-fill-hover);
+}
+
+/* ==========================================================================
+   Confirmation modal (centered, with backdrop)
+   ========================================================================== */
+.voltix-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease);
+  padding: 24px;
+}
+
+.voltix-confirm-overlay.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.voltix-confirm-modal {
+  position: relative;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-glass-strong);
+  border-radius: var(--radius-lg);
+  padding: 40px 36px 32px;
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  transform: translateY(20px) scale(0.98);
+  transition: transform 0.45s var(--ease);
+  margin: auto;
+}
+
+.voltix-confirm-overlay.is-visible .voltix-confirm-modal {
+  transform: translateY(0) scale(1);
+}
+
+.voltix-confirm__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(251, 191, 36, 0.06));
+  border: 1px solid var(--border-glass);
+  color: #FBBF24;
+  flex-shrink: 0;
+}
+
+/* Destructive variant uses a red accent icon */
+.voltix-confirm-modal.is-destructive .voltix-confirm__icon {
+  background: linear-gradient(135deg, rgba(248, 113, 113, 0.18), rgba(248, 113, 113, 0.06));
+  color: #F87171;
+  border-color: rgba(248, 113, 113, 0.3);
+}
+
+.voltix-confirm__title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+  letter-spacing: -0.01em;
+}
+
+.voltix-confirm__message {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+
+.voltix-confirm__note {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+.voltix-confirm__actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.voltix-confirm__close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+
+.voltix-confirm__close:hover,
+.voltix-confirm__close:focus-visible {
+  color: var(--white);
+}
+
+/* Destructive confirm button (red, matches existing delete styling) */
+.btn--destructive {
+  background: linear-gradient(135deg, #F87171, #EF4444);
+  color: #FFFFFF;
+  box-shadow: 0 8px 30px rgba(248, 113, 113, 0.35);
+}
+
+.btn--destructive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 40px rgba(248, 113, 113, 0.45);
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+@media (max-width: 480px) {
+  .voltix-toast-container {
+    top: 16px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-width: none;
+  }
+
+  .voltix-toast {
+    padding-left: 40px;
+  }
+
+  .voltix-confirm-modal {
+    padding: 32px 24px 28px;
+    transform-origin: center top;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 780px) {
+  .voltix-toast-container {
+    top: 16px;
+    right: 16px;
+    width: 360px;
+    max-width: calc(100vw - 32px);
+  }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .voltix-toast,
+  .voltix-confirm-overlay,
+  .voltix-confirm-modal {
+    transition: none;
+  }
+  .voltix-toast { transform: none; }
+  .voltix-confirm-modal { transform: none; }
+}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOLTIX — Certificate Verification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="notifications.css">
+  <link rel="stylesheet" href="certificate.css">
+<link rel="icon" type="image/png" href="assets/logo.png">
+</head>
+<body>
+
+<div class="noise-overlay" aria-hidden="true"></div>
+
+<!-- ===================== NAVBAR ===================== -->
+<header class="navbar" id="navbar">
+  <div class="navbar__inner">
+    <a href="index.html" class="navbar__brand" aria-label="VOLTIX Internship home">
+      <img src="assets/logo.png" alt="VOLTIX logo" class="navbar__logo">
+      <span>VOLTIX</span>
+      <span class="navbar__badge">Internship</span>
+    </a>
+    <nav class="navbar__links" id="navLinks" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="index.html#tracks">Tracks</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#application">Apply</a>
+    </nav>
+    <div class="navbar__actions">
+      <a href="index.html" class="btn btn--primary btn--sm">
+        <span>Apply Now</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="verify-page">
+  <div class="verify-card">
+    <img src="assets/logo.png" alt="VOLTIX logo" class="verify-card__logo">
+    <h1>Certificate Verification</h1>
+    <p class="verify-card__sub">Enter your Certificate ID to verify its authenticity.</p>
+
+    <form class="verify-form" id="verifyForm" novalidate autocomplete="off">
+      <div class="form__group">
+        <label for="certId">Certificate ID <span class="required">*</span></label>
+        <input type="text" id="certId" name="certId" required placeholder="VOLTIX-CERT-..." aria-describedby="certIdError" autocomplete="off">
+        <span class="form__error" id="certIdError" aria-live="polite"></span>
+      </div>
+      <button type="submit" class="btn btn--primary btn--lg btn--full ripple">
+        <span>Verify Certificate</span>
+      </button>
+    </form>
+
+    <div id="verifyResult"></div>
+  </div>
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer" id="contact">
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <a href="index.html" class="navbar__brand">
+        <img src="assets/logo.png" alt="VOLTIX logo" class="navbar__logo">
+        <span>VOLTIX</span>
+      </a>
+      <p>The VOLTIX Internship Program — a 1-month structured experience in Frontend Development, Data Analysis, and UI/UX Design.</p>
+      <div class="footer__social">
+        <a href="https://www.linkedin.com/company/voltix-eg/" aria-label="LinkedIn" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></a>
+        <a href="https://www.tiktok.com/@voltix.egg" aria-label="TikTok" target="_blank" rel="noopener"><i class="fa-brands fa-tiktok" aria-hidden="true"></i></a>
+        <a href="https://www.instagram.com/volti_xeg/" aria-label="Instagram" target="_blank" rel="noopener"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+        <a href="https://www.facebook.com/profile.php?id=61592502546969" aria-label="Facebook" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+      </div>
+    </div>
+
+    <div class="footer__col">
+      <h4>Tracks</h4>
+      <a href="index.html#tracks">Frontend Development</a>
+      <a href="index.html#tracks">Data Analysis</a>
+      <a href="index.html#tracks">UI / UX Design</a>
+    </div>
+
+    <div class="footer__col">
+      <h4>Program</h4>
+      <a href="index.html#about">About</a>
+      <a href="index.html#program">How it works</a>
+      <a href="index.html#application">Apply</a>
+    </div>
+
+    <div class="footer__col">
+      <h4>VOLTIX</h4>
+      <a href="https://voltix-eg.vercel.app/">Main website</a>
+      <a href="https://voltix-eg.vercel.app/#services">Studio services</a>
+      <a href="mailto:voltixeg6@gmail.com">voltixeg6@gmail.com</a>
+    </div>
+  </div>
+
+  <div class="footer__bottom">
+    <div class="container footer__bottom-inner">
+      <span>&copy; <span id="year"></span> VOLTIX. All rights reserved.</span>
+      <div class="footer__legal">
+        <a href="https://voltix-eg.vercel.app/privacy.html">Privacy Policy</a>
+        <a href="https://voltix-eg.vercel.app/terms.html">Terms</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<button class="back-to-top" id="backToTop" aria-label="Back to top">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M12 5l-6 6M12 5l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+  <script src="notifications.js"></script>
+  <script src="script.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const API_BASE = (window.VOLTIX_API_BASE || '').replace(/\/$/, '');
+  const form = document.getElementById('verifyForm');
+  const result = document.getElementById('verifyResult');
+  const certInput = document.getElementById('certId');
+  const certError = document.getElementById('certIdError');
+
+  function escapeHtml(str) {
+    if (str == null) return '';
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function formatDate(iso) {
+    if (!iso) return 'N/A';
+    const d = new Date(iso);
+    if (isNaN(d)) return iso;
+    return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    certError.textContent = '';
+    result.innerHTML = '';
+
+    const certId = certInput.value.trim();
+    if (!certId) {
+      certError.textContent = 'Please enter a Certificate ID.';
+      return;
+    }
+
+    try {
+      const url = API_BASE ? (API_BASE + '/api/certificates/verify/' + encodeURIComponent(certId)) : '/api/certificates/verify/' + encodeURIComponent(certId);
+      const res = await fetch(url, { method: 'GET', headers: { 'Content-Type': 'application/json' } });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || (data && data.status !== 'valid')) {
+        result.innerHTML = `
+          <div class="verify-result verify-result--invalid">
+            <h3><span style="color:#F87171">✕</span> Certificate Not Found / Invalid Certificate</h3>
+            <p style="color:var(--text-muted);font-size:0.92rem;">The Certificate ID you entered could not be verified. Please check the ID and try again.</p>
+          </div>`;
+        return;
+      }
+
+      const c = data.certificate;
+      result.innerHTML = `
+        <div class="verify-result verify-result--valid">
+          <h3><span style="color:#34D399">✓</span> Verified Certificate</h3>
+          <div class="verify-result__field">
+            <span class="verify-result__label">Status</span>
+            <span class="verify-result__value" style="color:#34D399;font-weight:600;">Valid</span>
+          </div>
+          <div class="verify-result__field">
+            <span class="verify-result__label">Certificate ID</span>
+            <span class="verify-result__value" style="font-family:var(--font-mono);font-size:0.82rem;">${escapeHtml(c.certificate_id)}</span>
+          </div>
+          <div class="verify-result__field">
+            <span class="verify-result__label">Intern</span>
+            <span class="verify-result__value">${escapeHtml(c.intern_name)}</span>
+          </div>
+          <div class="verify-result__field">
+            <span class="verify-result__label">Program</span>
+            <span class="verify-result__value">VOLTIX Internship Program 2026</span>
+          </div>
+          <div class="verify-result__field">
+            <span class="verify-result__label">Track</span>
+            <span class="verify-result__value">${escapeHtml(c.track_name)}</span>
+          </div>
+          <div class="verify-result__field">
+            <span class="verify-result__label">Issue Date</span>
+            <span class="verify-result__value">${escapeHtml(formatDate(c.issued_at))}</span>
+          </div>
+        </div>`;
+    } catch (err) {
+      result.innerHTML = `
+        <div class="verify-result verify-result--invalid">
+          <h3><span style="color:#F87171">✕</span> Verification Failed</h3>
+          <p style="color:var(--text-muted);font-size:0.92rem;">Unable to reach the verification server. Please try again later.</p>
+        </div>`;
+    }
+  });
+
+  /* Check for ?id= query parameter on load */
+  const params = new URLSearchParams(window.location.search);
+  const prefill = params.get('id');
+  if (prefill) {
+    certInput.value = prefill;
+    form.dispatchEvent(new Event('submit'));
+  }
+})();
+</script>
+</body>
+</html>

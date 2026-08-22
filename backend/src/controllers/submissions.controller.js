@@ -1,0 +1,88 @@
+// backend/src/controllers/submissions.controller.js
+import { sendJson, sendCreated } from '../utils/http.js';
+import { badRequest, notFound, forbidden } from '../utils/errors.js';
+import { validateSubmission } from '../utils/validation.js';
+import * as Submission from '../models/submission.js';
+
+export function create(req, res) {
+  const data = validateSubmission(req.body);
+  const submission = Submission.createSubmission({
+    internId: req.user.id,
+    taskId: data.taskId,
+    githubUrl: data.githubUrl,
+    liveDemoUrl: data.liveDemoUrl,
+    figmaUrl: data.figmaUrl,
+    notes: data.notes,
+    fileReference: req.body.fileReference || {},
+  });
+  sendCreated(res, { submission }, 'Submission created. Pending review.');
+}
+
+export function list(req, res) {
+  const user = req.user;
+  let submissions;
+
+  if (user.role === 'admin') {
+    const status = typeof req.query.status === 'string' ? req.query.status : undefined;
+    const trackId = req.query.trackId ? Number(req.query.trackId) : undefined;
+    const weekId = req.query.weekId ? Number(req.query.weekId) : undefined;
+    const taskId = req.query.taskId ? Number(req.query.taskId) : undefined;
+    submissions = Submission.listAll({ status, trackId, weekId, taskId });
+  } else {
+    submissions = Submission.findByInternId(user.id);
+  }
+
+  sendJson(res, 200, { submissions, count: submissions.length });
+}
+
+export function get(req, res) {
+  const submission = Submission.findById(Number(req.params.id));
+  if (!submission) throw notFound('Submission not found.');
+
+  const user = req.user;
+  if (user.role === 'intern' && submission.intern_id !== user.id) {
+    throw forbidden('You do not have access to this submission.');
+  }
+
+  sendJson(res, 200, { submission });
+}
+
+export function resubmit(req, res) {
+  const data = validateSubmission(req.body);
+  const submission = Submission.resubmit(req.user.id, data.taskId, {
+    githubUrl: data.githubUrl,
+    liveDemoUrl: data.liveDemoUrl,
+    figmaUrl: data.figmaUrl,
+    notes: data.notes,
+    fileReference: req.body.fileReference || {},
+  });
+  sendCreated(res, { submission }, 'Task resubmitted. Pending review.');
+}
+
+export function review(req, res) {
+  const status = typeof req.body.status === 'string' ? req.body.status.trim().toLowerCase() : '';
+  const reviewNotes = typeof req.body.reviewNotes === 'string' ? req.body.reviewNotes : (typeof req.body.review_notes === 'string' ? req.body.review_notes : '');
+
+  const submission = Submission.updateStatus(Number(req.params.id), status, req.user.id, reviewNotes);
+  sendJson(res, 200, { submission }, `Submission ${status}.`);
+}
+
+export function getProgress(req, res) {
+  const progress = Submission.getProgress(req.user.id);
+  sendJson(res, 200, { progress });
+}
+
+export function getWeeklyProgress(req, res) {
+  const weekly = Submission.getWeeklyProgress(req.user.id);
+  sendJson(res, 200, { weekly });
+}
+
+export function getCompletionStatus(req, res) {
+  const eligibility = Submission.isEligibleForCertificate(req.user.id);
+  sendJson(res, 200, { eligibility });
+}
+
+export function getStats(req, res) {
+  const stats = Submission.getAdminStats();
+  sendJson(res, 200, { stats });
+}
