@@ -9,13 +9,13 @@
 import { db } from '../config/db.js';
 import { conflict, notFound } from '../utils/errors.js';
 
-export function createApplication(data) {
+export async function createApplication(data) {
   try {
-    const info = db
+    const info = await db
       .prepare(
         `INSERT INTO applications
           (full_name, email, phone, university, faculty, age, track_id, skill_level, portfolio_url, motivation)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`
       )
       .run(
         data.fullName,
@@ -41,23 +41,23 @@ export function createApplication(data) {
   }
 }
 
-export function findById(id) {
-  return db.prepare('SELECT * FROM applications WHERE id = ?').get(id);
+export async function findById(id) {
+  return db.prepare('SELECT * FROM applications WHERE id = $1').get(id);
 }
 
-export function listApplications({ status } = {}) {
+export async function listApplications({ status } = {}) {
   if (status) {
     return db
-      .prepare('SELECT * FROM applications WHERE status = ? ORDER BY submitted_at DESC')
+      .prepare('SELECT * FROM applications WHERE status = $1 ORDER BY submitted_at DESC')
       .all(status);
   }
   return db.prepare('SELECT * FROM applications ORDER BY submitted_at DESC').all();
 }
 
-export function updateStatus(id, status) {
-  const existing = findById(id);
+export async function updateStatus(id, status) {
+  const existing = await findById(id);
   if (!existing) throw notFound('Application not found.');
-  db.prepare("UPDATE applications SET status = ?, updated_at = datetime('now') WHERE id = ?").run(
+  await db.prepare("UPDATE applications SET status = $1, updated_at = datetime('now') WHERE id = $2").run(
     status,
     id
   );

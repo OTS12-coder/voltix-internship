@@ -9,11 +9,12 @@ import { sendJson, sendCreated } from '../utils/http.js';
 import { badRequest } from '../utils/errors.js';
 import * as Track from '../models/track.js';
 
-export function list(req, res) {
-  sendJson(res, 200, { tracks: Track.listTracks() });
+export async function list(req, res) {
+  const tracks = await Track.listTracks();
+  sendJson(res, 200, { tracks });
 }
 
-export function create(req, res) {
+export async function create(req, res) {
   const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
   const slug = typeof req.body.slug === 'string' ? req.body.slug.trim() : '';
   const description =
@@ -26,6 +27,6 @@ export function create(req, res) {
     });
   }
 
-  const track = Track.createTrack({ name, slug, description });
+  const track = await Track.createTrack({ name, slug, description });
   sendCreated(res, { track }, 'Track created.');
 }

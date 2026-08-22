@@ -64,14 +64,19 @@ const allowedOrigins = get('FRONTEND_ORIGIN', '')
   .map((o) => o.trim())
   .filter(Boolean);
 
+const databaseUrl = get('DATABASE_URL', '');
+if (!databaseUrl) {
+  throw new Error('DATABASE_URL is required for PostgreSQL connectivity.');
+}
+
 export const config = {
   nodeEnv,
   isProduction,
   host: get('HOST', '0.0.0.0'),
   port: parseInt(get('PORT', '4000'), 10),
+  databaseUrl,
   authSecret: authSecret || 'insecure-dev-secret-do-not-use-in-production',
   tokenTtlSeconds: parseInt(get('TOKEN_TTL_SECONDS', '28800'), 10),
-  dbPath: get('DB_PATH', './data/voltix.db'),
   allowedOrigins,
   cookieSecure: getBool('COOKIE_SECURE', isProduction),
   admin: {

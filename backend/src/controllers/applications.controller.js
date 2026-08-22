@@ -24,18 +24,18 @@ const STATUS_VALUES = ['pending', 'accepted', 'rejected'];
 
 export async function create(req, res) {
   const data = await validateApplication(req.body);
-  const application = Application.createApplication(data);
+  const application = await Application.createApplication(data);
   sendCreated(res, { application }, 'Application received.');
 }
 
-export function list(req, res) {
+export async function list(req, res) {
   const status = typeof req.query.status === 'string' ? req.query.status : undefined;
-  const applications = Application.listApplications({ status });
+  const applications = await Application.listApplications({ status });
   sendJson(res, 200, { applications, count: applications.length });
 }
 
-export function get(req, res) {
-  const application = Application.findById(Number(req.params.id));
+export async function get(req, res) {
+  const application = await Application.findById(Number(req.params.id));
   if (!application) throw notFound('Application not found.');
   sendJson(res, 200, { application });
 }
@@ -48,16 +48,16 @@ export async function updateStatus(req, res) {
     });
   }
 
-  const application = Application.updateStatus(Number(req.params.id), status);
+  const application = await Application.updateStatus(Number(req.params.id), status);
   let tempPassword = null;
   let emailSent = true;
   let warning = null;
 
   if (status === 'accepted') {
-    const existingUser = findByEmail(application.email);
+    const existingUser = await findByEmail(application.email);
     if (!existingUser) {
       tempPassword = generateTempPassword();
-      createUser({
+      await createUser({
         fullName: application.full_name,
         email: application.email,
         password: tempPassword,
@@ -69,7 +69,7 @@ export async function updateStatus(req, res) {
 
     if (config.internshipPlatformUrl && tempPassword) {
       try {
-        const trackRecord = application.track_id ? Track.findById(Number(application.track_id)) : null;
+        const trackRecord = application.track_id ? await Track.findById(Number(application.track_id)) : null;
         const trackName = trackRecord ? trackRecord.name : 'Selected Track';
 
         const html = acceptanceEmail({
@@ -100,13 +100,13 @@ export async function updateStatus(req, res) {
 }
 
 export async function resendAcceptanceEmail(req, res) {
-  const application = Application.findById(Number(req.params.id));
+  const application = await Application.findById(Number(req.params.id));
   if (!application) throw notFound('Application not found.');
   if (application.status !== 'accepted') {
     throw badRequest('Only accepted applications can receive acceptance emails.', 'invalid_status');
   }
 
-  const user = findByEmail(application.email);
+  const user = await findByEmail(application.email);
   if (!user) {
     throw badRequest('No intern account exists for this application. Accept the application first.', 'no_account');
   }
@@ -114,9 +114,9 @@ export async function resendAcceptanceEmail(req, res) {
   const newPassword = generateTempPassword();
   const passwordHash = hashPassword(newPassword);
 
-  db.prepare("UPDATE users SET password_hash = ?, must_change_password = 1, updated_at = datetime('now') WHERE id = ?").run(passwordHash, user.id);
+  await db.prepare("UPDATE users SET password_hash = $1, must_change_password = 1, updated_at = datetime('now') WHERE id = $2").run(passwordHash, user.id);
 
-  const trackRecord = application.track_id ? Track.findById(Number(application.track_id)) : null;
+  const trackRecord = application.track_id ? await Track.findById(Number(application.track_id)) : null;
   const trackName = trackRecord ? trackRecord.name : 'Selected Track';
 
   let emailSent = true;

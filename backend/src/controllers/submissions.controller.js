@@ -1,12 +1,16 @@
 // backend/src/controllers/submissions.controller.js
+// ---------------------------------------------------------------------------
+// Submissions API. Interns create and view their own; admins review and filter.
+// ---------------------------------------------------------------------------
+
 import { sendJson, sendCreated } from '../utils/http.js';
-import { badRequest, notFound, forbidden } from '../utils/errors.js';
+import { badRequest, notFound, forbidden, conflict } from '../utils/errors.js';
 import { validateSubmission } from '../utils/validation.js';
 import * as Submission from '../models/submission.js';
 
-export function create(req, res) {
+export async function create(req, res) {
   const data = validateSubmission(req.body);
-  const submission = Submission.createSubmission({
+  const submission = await Submission.createSubmission({
     internId: req.user.id,
     taskId: data.taskId,
     githubUrl: data.githubUrl,
@@ -18,7 +22,7 @@ export function create(req, res) {
   sendCreated(res, { submission }, 'Submission created. Pending review.');
 }
 
-export function list(req, res) {
+export async function list(req, res) {
   const user = req.user;
   let submissions;
 
@@ -27,16 +31,16 @@ export function list(req, res) {
     const trackId = req.query.trackId ? Number(req.query.trackId) : undefined;
     const weekId = req.query.weekId ? Number(req.query.weekId) : undefined;
     const taskId = req.query.taskId ? Number(req.query.taskId) : undefined;
-    submissions = Submission.listAll({ status, trackId, weekId, taskId });
+    submissions = await Submission.listAll({ status, trackId, weekId, taskId });
   } else {
-    submissions = Submission.findByInternId(user.id);
+    submissions = await Submission.findByInternId(user.id);
   }
 
   sendJson(res, 200, { submissions, count: submissions.length });
 }
 
-export function get(req, res) {
-  const submission = Submission.findById(Number(req.params.id));
+export async function get(req, res) {
+  const submission = await Submission.findById(Number(req.params.id));
   if (!submission) throw notFound('Submission not found.');
 
   const user = req.user;
@@ -47,9 +51,9 @@ export function get(req, res) {
   sendJson(res, 200, { submission });
 }
 
-export function resubmit(req, res) {
+export async function resubmit(req, res) {
   const data = validateSubmission(req.body);
-  const submission = Submission.resubmit(req.user.id, data.taskId, {
+  const submission = await Submission.resubmit(req.user.id, data.taskId, {
     githubUrl: data.githubUrl,
     liveDemoUrl: data.liveDemoUrl,
     figmaUrl: data.figmaUrl,
@@ -59,30 +63,30 @@ export function resubmit(req, res) {
   sendCreated(res, { submission }, 'Task resubmitted. Pending review.');
 }
 
-export function review(req, res) {
+export async function review(req, res) {
   const status = typeof req.body.status === 'string' ? req.body.status.trim().toLowerCase() : '';
   const reviewNotes = typeof req.body.reviewNotes === 'string' ? req.body.reviewNotes : (typeof req.body.review_notes === 'string' ? req.body.review_notes : '');
 
-  const submission = Submission.updateStatus(Number(req.params.id), status, req.user.id, reviewNotes);
+  const submission = await Submission.updateStatus(Number(req.params.id), status, req.user.id, reviewNotes);
   sendJson(res, 200, { submission }, `Submission ${status}.`);
 }
 
-export function getProgress(req, res) {
-  const progress = Submission.getProgress(req.user.id);
+export async function getProgress(req, res) {
+  const progress = await Submission.getProgress(req.user.id);
   sendJson(res, 200, { progress });
 }
 
-export function getWeeklyProgress(req, res) {
-  const weekly = Submission.getWeeklyProgress(req.user.id);
+export async function getWeeklyProgress(req, res) {
+  const weekly = await Submission.getWeeklyProgress(req.user.id);
   sendJson(res, 200, { weekly });
 }
 
-export function getCompletionStatus(req, res) {
-  const eligibility = Submission.isEligibleForCertificate(req.user.id);
+export async function getCompletionStatus(req, res) {
+  const eligibility = await Submission.isEligibleForCertificate(req.user.id);
   sendJson(res, 200, { eligibility });
 }
 
-export function getStats(req, res) {
-  const stats = Submission.getAdminStats();
+export async function getStats(req, res) {
+  const stats = await Submission.getAdminStats();
   sendJson(res, 200, { stats });
 }

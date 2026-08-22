@@ -56,7 +56,7 @@ function clearAuthCookie(res) {
 
 export async function login(req, res) {
   const { email, password } = validateLogin(req.body);
-  const user = verifyCredentialsWithCheck(email, password);
+  const user = await verifyCredentialsWithCheck(email, password);
   if (!user) {
     throw unauthorized('Invalid email or password.');
   }
@@ -78,7 +78,7 @@ export async function login(req, res) {
 }
 
 export async function me(req, res) {
-  const user = findById(req.user.id);
+  const user = await findById(req.user.id);
   if (!user) throw notFound('User not found.');
   sendJson(res, 200, { user: toPublic(user) });
 }
@@ -108,7 +108,7 @@ export async function registerIntern(req, res) {
 
 export async function changePassword(req, res) {
   const { currentPassword, newPassword } = validateChangePassword(req.body);
-  const user = findById(req.user.id);
+  const user = await findById(req.user.id);
   if (!user) throw notFound('User not found.');
 
   const ok = verifyPassword(currentPassword, user.password_hash);
@@ -116,14 +116,14 @@ export async function changePassword(req, res) {
 
   const { hashPassword } = await import('../utils/password.js');
   const newHash = hashPassword(newPassword);
-  updatePassword(user.id, newHash);
+  await updatePassword(user.id, newHash);
 
   clearAuthCookie(res);
   sendMessage(res, 200, 'Password changed successfully. Please log in again.');
 }
 
 export async function completeFirstLogin(req, res) {
-  const user = findById(req.user.id);
+  const user = await findById(req.user.id);
   if (!user) throw notFound('User not found.');
   if (!user.must_change_password) {
     throw badRequest('Password has already been set.', 'password_already_set');
@@ -132,9 +132,9 @@ export async function completeFirstLogin(req, res) {
   const { newPassword } = validateCompleteFirstLogin(req.body);
   const { hashPassword } = await import('../utils/password.js');
   const newHash = hashPassword(newPassword);
-  updatePassword(user.id, newHash);
+  await updatePassword(user.id, newHash);
 
-  const sessionVersion = getSessionVersion(user.id);
+  const sessionVersion = await getSessionVersion(user.id);
   const token = signToken({
     sub: user.id,
     role: user.role,
@@ -156,16 +156,16 @@ export async function forgotPassword(req, res) {
   }
 
   const targetEmail = email.toLowerCase();
-  const targetUser = db.prepare('SELECT id, full_name FROM users WHERE email = ?').get(targetEmail);
+  const targetUser = await db.prepare('SELECT id, full_name FROM users WHERE email = $1').get(targetEmail);
 
   if (targetUser) {
-    const recentCount = PasswordReset.countRecentResets(targetUser.id, 60 * 1000);
+    const recentCount = await PasswordReset.countRecentResets(targetUser.id, 60 * 1000);
     if (recentCount >= 2) {
       return sendMessage(res, 429, 'Too many password reset requests. Please try again later.');
     }
 
     const otp = generateOtp();
-    PasswordReset.createOtp(targetUser.id, otp);
+    await PasswordReset.createOtp(targetUser.id, otp);
 
     try {
       const html = otpEmail({
@@ -188,20 +188,20 @@ export async function forgotPassword(req, res) {
 export async function verifyOtpRequest(req, res) {
   const { email, otp } = validateVerifyOtp(req.body);
   const targetEmail = email.toLowerCase();
-  const user = db.prepare('SELECT id FROM users WHERE email = ?').get(targetEmail);
+  const user = await db.prepare('SELECT id FROM users WHERE email = $1').get(targetEmail);
 
   if (!user) {
     return sendMessage(res, 400, 'Invalid or expired verification code.', 'invalid_otp');
   }
 
-  const result = PasswordReset.verifyOtpRecord(user.id, otp);
+  const result = await PasswordReset.verifyOtpRecord(user.id, otp);
   if (!result.valid) {
     const status = result.reason === 'too_many_attempts' ? 400 : 400;
     return sendMessage(res, status, 'Invalid or expired verification code.', result.reason);
   }
 
   const resetToken = generateResetToken();
-  PasswordReset.storeResetToken(result.record.id, resetToken);
+  await PasswordReset.storeResetToken(result.record.id, resetToken);
 
   sendJson(res, 200, { resetToken, message: 'Verification successful. You can now reset your password.' });
 }
@@ -209,22 +209,22 @@ export async function verifyOtpRequest(req, res) {
 export async function resetPassword(req, res) {
   const { resetToken, newPassword } = validateResetPassword(req.body);
   const tokenHash = hashResetToken(resetToken);
-  const record = PasswordReset.findValidResetToken(tokenHash);
+  const record = await PasswordReset.findValidResetToken(tokenHash);
 
   if (!record) {
     return sendMessage(res, 400, 'Invalid or expired reset token.', 'invalid_token');
   }
 
-  const user = findById(record.user_id);
+  const user = await findById(record.user_id);
   if (!user) {
     return sendMessage(res, 400, 'Invalid or expired reset token.', 'invalid_token');
   }
 
   const { hashPassword } = await import('../utils/password.js');
   const newHash = hashPassword(newPassword);
-  updatePassword(user.id, newHash);
-  PasswordReset.markResetUsed(record.id);
-  PasswordReset.invalidateUserResets(user.id);
+  await updatePassword(user.id, newHash);
+  await PasswordReset.markResetUsed(record.id);
+  await PasswordReset.invalidateUserResets(user.id);
 
   clearAuthCookie(res);
   sendMessage(res, 200, 'Password has been reset successfully. You can now log in with your new password.');
@@ -233,21 +233,21 @@ export async function resetPassword(req, res) {
 export async function resendOtp(req, res) {
   const { email } = validateForgotPassword(req.body);
   const targetEmail = email.toLowerCase();
-  const user = db.prepare('SELECT id, full_name FROM users WHERE email = ?').get(targetEmail);
+  const user = await db.prepare('SELECT id, full_name FROM users WHERE email = $1').get(targetEmail);
 
   if (!user) {
     return sendMessage(res, 200, 'If an account exists for this email, a verification code has been sent.');
   }
 
-  const recentCount = PasswordReset.countRecentResets(user.id, 60 * 1000);
+  const recentCount = await PasswordReset.countRecentResets(user.id, 60 * 1000);
   if (recentCount >= 2) {
     return sendMessage(res, 429, 'Too many requests. Please try again later.');
   }
 
-  PasswordReset.invalidateUserResets(user.id);
+  await PasswordReset.invalidateUserResets(user.id);
 
   const otp = generateOtp();
-  PasswordReset.createOtp(user.id, otp);
+  await PasswordReset.createOtp(user.id, otp);
 
   try {
     const html = otpEmail({ fullName: user.full_name || 'User', otp });

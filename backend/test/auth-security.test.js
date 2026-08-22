@@ -7,15 +7,30 @@
 // Run with:  node test/auth-security.test.js
 // ---------------------------------------------------------------------------
 
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const testDb = join(__dirname, '..', 'data', `test-auth-${Date.now()}.db`);
+const envPath = join(__dirname, '..', '.env');
+
+let databaseUrl = '';
+try {
+  const raw = readFileSync(envPath, 'utf8');
+  for (const line of raw.split('\n')) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('DATABASE_URL=')) {
+      databaseUrl = trimmed.slice('DATABASE_URL='.length).trim();
+      break;
+    }
+  }
+} catch {
+  // No .env file — fall back to process.env.
+}
 
 process.env.NODE_ENV = 'test';
 process.env.AUTH_SECRET = 'test-secret-please-change-1234567890';
-process.env.DB_PATH = testDb;
+if (databaseUrl) process.env.DATABASE_URL = databaseUrl;
 process.env.PORT = '4125';
 process.env.FRONTEND_ORIGIN = 'http://localhost:5173';
 process.env.ADMIN_NAME = 'Test Admin';
@@ -83,15 +98,15 @@ await sleep(150);
 function createTempIntern(email, password, trackId) {
   const hash = hashPassword(password);
   const info = db.prepare(
-    'INSERT INTO users (full_name, email, password_hash, role, track_id, must_change_password) VALUES (?, ?, ?, ?, ?, ?)'
+    'INSERT INTO users (full_name, email, password_hash, role, track_id, must_change_password) VALUES ($1, $2, $3, $4, $5, $6)'
   ).run('Temp Intern', email, hash, 'intern', trackId, 1);
   return info.lastInsertRowid;
 }
 
 function createKnownOtp(userId, plainOtp) {
-  db.prepare('UPDATE password_resets SET used = 1 WHERE user_id = ? AND used = 0').run(userId);
+  db.prepare('UPDATE password_resets SET used = 1 WHERE user_id = $1 AND used = 0').run(userId);
   const info = db.prepare(
-    'INSERT INTO password_resets (user_id, otp_hash, expires_at) VALUES (?, ?, ?)'
+    'INSERT INTO password_resets (user_id, otp_hash, expires_at) VALUES ($1, $2, $3)'
   ).run(userId, hashOtp(plainOtp), new Date(Date.now() + 5 * 60 * 1000).toISOString());
   return info.lastInsertRowid;
 }

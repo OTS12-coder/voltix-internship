@@ -11,5 +11,9 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node test/smoke.js && node test/submissions.test.js && node test/admin.test.js && node test/auth-security.test.js && node test/tasks.test.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "pg": "^8.11.0"
   }
 }

@@ -10,13 +10,13 @@ import { verifyToken, extractToken } from '../utils/jwt.js';
 import { unauthorized, forbidden } from '../utils/errors.js';
 import { findById, toPublic } from '../models/user.js';
 
-export function authenticate(req, res, next) {
+export async function authenticate(req, res, next) {
   const token = extractToken(req);
   if (!token) return next(unauthorized('Authentication required.'));
 
   try {
     const payload = verifyToken(token);
-    const user = findById(payload.sub);
+    const user = await findById(payload.sub);
     if (!user) return next(unauthorized('Your session is invalid or has expired. Please log in again.'));
 
     if (payload.sessionVersion !== undefined && user.session_version !== undefined && payload.sessionVersion !== user.session_version) {

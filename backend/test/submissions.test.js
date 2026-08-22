@@ -6,15 +6,30 @@
 // Run with:  node test/submissions.test.js
 // ---------------------------------------------------------------------------
 
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const testDb = join(__dirname, '..', 'data', `test-${Date.now()}.db`);
+const envPath = join(__dirname, '..', '.env');
+
+let databaseUrl = '';
+try {
+  const raw = readFileSync(envPath, 'utf8');
+  for (const line of raw.split('\n')) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('DATABASE_URL=')) {
+      databaseUrl = trimmed.slice('DATABASE_URL='.length).trim();
+      break;
+    }
+  }
+} catch {
+  // No .env file — fall back to process.env.
+}
 
 process.env.NODE_ENV = 'test';
 process.env.AUTH_SECRET = 'test-secret-please-change-1234567890';
-process.env.DB_PATH = testDb;
+if (databaseUrl) process.env.DATABASE_URL = databaseUrl;
 process.env.PORT = '4124';
 process.env.FRONTEND_ORIGIN = 'http://localhost:5173';
 process.env.ADMIN_NAME = 'Test Admin';
@@ -80,7 +95,7 @@ function loginIntern(email, password) {
   return call('POST', '/api/auth/login', { email, password });
 }
 
-function createTask(trackId, weekId, title, isPublished = true, isRequired = true) {
+async function createTask(trackId, weekId, title, isPublished = true, isRequired = true) {
   return call('POST', '/api/tasks', {
     trackId,
     weekId,
