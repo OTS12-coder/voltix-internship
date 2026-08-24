@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const API_BASE = (window.VOLTIX_API_BASE || 'http://localhost:4000').replace(/\/$/, '');
+  const API_BASE = (window.VOLTIX_API_BASE || '').replace(/\/$/, '');
   const AUTH_COOKIE = 'voltix_token';
 
   /* ======================================================================
@@ -148,8 +148,6 @@
   }
 
   async function ensureAuth() {
-    const token = getCookie(AUTH_COOKIE);
-    if (!token) return false;
     try {
       const data = await api('/api/auth/me');
       if (data && data.user && data.user.role === 'admin') {
@@ -158,21 +156,20 @@
         return true;
       }
     } catch {
-      eraseCookie(AUTH_COOKIE);
+      // Cookie is HttpOnly — cannot clear via document.cookie.
+      // The /api/auth/logout endpoint handles server-side cookie clearing.
     }
     return false;
   }
 
   async function ensureInternAuth() {
-    const token = getCookie(AUTH_COOKIE);
-    if (!token) return false;
     try {
       const data = await api('/api/auth/me');
       if (data && data.user && data.user.role === 'intern') {
         return true;
       }
     } catch {
-      eraseCookie(AUTH_COOKIE);
+      // Cookie is HttpOnly — cannot clear via document.cookie.
     }
     return false;
   }
@@ -202,8 +199,6 @@
         const msg = (data && data.error && data.error.message) || 'Invalid credentials.';
         throw new Error(msg);
       }
-      const token = getCookie(AUTH_COOKIE);
-      if (!token) throw new Error('No session token received.');
       const role = (data && data.user && data.user.role) || 'admin';
       if (role === 'admin') {
         window.location.href = 'admin-dashboard.html';
@@ -219,7 +214,6 @@
 
   async function handleLogout() {
     try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
-    eraseCookie(AUTH_COOKIE);
     window.location.href = 'admin-login.html';
   }
 
@@ -1792,12 +1786,6 @@
     wireEvents();
 
     if (isAdminPage()) {
-      const token = getCookie(AUTH_COOKIE);
-      if (!token) {
-        window.location.href = 'admin-login.html';
-        return;
-      }
-
       const authed = await ensureAuth();
       if (!authed) {
         window.location.href = 'tasks.html';
